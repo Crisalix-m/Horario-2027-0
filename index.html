@@ -7,10 +7,10 @@
 <meta name="claude:search" content="Herramienta para armar el horario del ciclo de verano universitario. Eliges profesor por curso (Programación 2, Investigación Operativa, Arquitectura) y ves tu semana en una grilla, con choques de horario bloqueados. Parecido a un planificador de horarios o schedule builder.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
-:root{--bg:#eef2f6;--surface:#fff;--ink:#16202c;--mute:#5d6b7a;--line:#d5dde6;--accent:#16202c;--c1:#2a64c5;--c2:#14876a;--c3:#8446c4;--c4:#b3395f;--c5:#9a6b00;--warn:#b3261e;
+:root{--bg:#eef2f6;--surface:#fff;--ink:#16202c;--mute:#5d6b7a;--line:#d5dde6;--accent:#16202c;--c1:#2a64c5;--c2:#14876a;--c3:#8446c4;--c4:#b3395f;--c5:#9a6b00;--c6:#c4561a;--c7:#1b7f9e;--warn:#b3261e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161e;--surface:#18222d;--ink:#e7edf3;--mute:#93a1b0;--line:#2b3846;--accent:#e7edf3;--c1:#4f87e3;--c2:#2bb08c;--c3:#a373dd;--c4:#e0698c;--c5:#d9a441;--warn:#ff8a80}}
-:root[data-theme="dark"]{--bg:#0f161e;--surface:#18222d;--ink:#e7edf3;--mute:#93a1b0;--line:#2b3846;--accent:#e7edf3;--c1:#4f87e3;--c2:#2bb08c;--c3:#a373dd;--c4:#e0698c;--c5:#d9a441;--warn:#ff8a80}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161e;--surface:#18222d;--ink:#e7edf3;--mute:#93a1b0;--line:#2b3846;--accent:#e7edf3;--c1:#4f87e3;--c2:#2bb08c;--c3:#a373dd;--c4:#e0698c;--c5:#d9a441;--c6:#ee8a54;--c7:#4fb7d6;--warn:#ff8a80}}
+:root[data-theme="dark"]{--bg:#0f161e;--surface:#18222d;--ink:#e7edf3;--mute:#93a1b0;--line:#2b3846;--accent:#e7edf3;--c1:#4f87e3;--c2:#2bb08c;--c3:#a373dd;--c4:#e0698c;--c5:#d9a441;--c6:#ee8a54;--c7:#4fb7d6;--warn:#ff8a80}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
@@ -41,6 +41,8 @@ main{max-width:1180px;margin:0 auto;padding:16px 20px 40px;display:grid;grid-tem
 .seg button[aria-checked="true"]{background:var(--ink);color:var(--bg)}
 @media(max-width:520px){.seg{display:flex}.seg button{flex:1;padding:11px 8px}}
 .pend{border:1.5px dashed var(--line);border-radius:8px;padding:10px 12px;color:var(--mute)}
+.cr{margin-left:auto;font-size:13px;font-weight:600;color:var(--mute)}
+.tot{font-size:20px;font-weight:800;margin:10px 0 0}
 .ph{font-size:22px;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
 .dd{position:relative}
 .dd.open{z-index:30}
@@ -80,7 +82,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 <header>
 <h1>Arma tu horario de verano</h1>
 <p>Elige un profesor por curso y mira cómo queda tu semana. Los horarios que chocan con tus otros cursos se bloquean.</p>
-<div class="seg" role="radiogroup" aria-label="Carrera"><button type="button" role="radio" aria-checked="false" data-c="sis">Ingeniería de Sistemas</button><button type="button" role="radio" aria-checked="false" data-c="cc">Ciencias de la Computación</button></div>
+<div class="seg" role="radiogroup" aria-label="Carrera"><button type="button" role="radio" aria-checked="false" data-c="sis">Ingeniería de Sistemas</button><button type="button" role="radio" aria-checked="false" data-c="cc">Ciencias de la Computación</button><button type="button" role="radio" aria-checked="false" data-c="soft">Ingeniería de Software</button></div>
 </header>
 <main>
 <div><h2 class="ph">Cursos que puedes llevar</h2><div id="warn" class="warn" role="alert" hidden></div><section class="panel" id="list" aria-label="Cursos que puedes llevar"></section></div>
@@ -93,23 +95,27 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 var DAYS=["","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 var START=8,END=23;
 var COURSES=[
-{id:"p2",name:"Programación 2",color:"--c1",careers:["sis","cc"],opts:[
+{id:"p2",name:"Programación 2",color:"--c1",careers:["sis","cc"],info:{sis:{n:"Programación de Computadoras 2",cr:4},cc:{n:"Programación 2",cr:4}},opts:[
  {prof:"Cabrera (G1)",careers:["sis"],slots:[[1,14,20],[3,14,20]]},
  {prof:"Cabrera (G2)",slots:[[2,14,20],[4,14,20]]}]},
-{id:"io",name:"Investigación Operativa",color:"--c2",careers:["sis","cc"],opts:[
+{id:"io",name:"Investigación Operativa",color:"--c2",careers:["sis","cc"],info:{sis:{n:"Investigación Operativa",cr:4},cc:{n:"Investigación Operativa",cr:4}},opts:[
  {prof:"Paulo (G1)",careers:["sis"],slots:[[2,8,12],[4,14,18]]},
  {prof:"Heddy (G2)",slots:[[2,8,14],[5,8,14]]},
  {prof:"Miguel Huaylla (G3)",slots:[[2,8,14],[5,14,20]]}]},
-{id:"arq",name:"Arquitectura de Computadoras",color:"--c3",careers:["sis","cc"],opts:[
+{id:"arq",name:"Arquitectura de Computadoras",color:"--c3",careers:["sis","cc","soft"],info:{sis:{n:"Arquitectura de Computadoras",cr:4},cc:{n:"Arquitectura de Computadores",cr:3},soft:{n:"Arquitectura de Computadoras",cr:4}},opts:[
  {prof:"Prudencio",slots:[[5,18,22],[6,8,12]],note:"Viernes virtual (asegurado)"}]},
-{id:"fin",name:"Finanzas",color:"--c4",careers:["sis"],opts:[
+{id:"fin",name:"Finanzas",color:"--c4",careers:["sis"],info:{sis:{n:"Finanzas para la Gestión",cr:3}},opts:[
  {prof:"Yolanda",slots:[[4,8,12],[5,10,12]]}]},
-{id:"eco",name:"Ingeniería Económica",color:"--c5",careers:["sis","cc"],opts:[
- {prof:"Mercado",slots:[[1,8,12],[3,14,18]]}]}
+{id:"eco",name:"Ingeniería Económica",color:"--c5",careers:["sis","cc"],info:{sis:{n:"Ingeniería Económica",cr:3},cc:{n:"Ingeniería Económica",cr:3}},opts:[
+ {prof:"Mercado",slots:[[1,8,12],[3,14,18]]}]},
+{id:"req",name:"Ingeniería de Requisitos",color:"--c6",careers:["soft"],info:{soft:{n:"Ingeniería de Requisitos",cr:4}},opts:[
+ {prof:"Heddy",slots:[[2,14,19],[4,14,19]]}]},
+{id:"egp",name:"Economía para la Gestión",color:"--c7",careers:["soft"],info:{soft:{n:"Economía para la Gestión",cr:3}},opts:[
+ {prof:"Yolanda",slots:[[4,8,12],[5,10,12]]}]}
 ];
 var sel={},openId=null,career="";
 try{var s=localStorage.getItem("verano-sel3");if(s)sel=JSON.parse(s)||{}}catch(e){}
-try{career=localStorage.getItem("verano-career")||"";if(career!=="sis"&&career!=="cc")career=""}catch(e){}
+try{career=localStorage.getItem("verano-career")||"";if(career!=="sis"&&career!=="cc"&&career!=="soft")career=""}catch(e){}
 function fmt(h){return h<12?h+" am":h===12?"12 pm":(h-12)+" pm"}
 function clash(a,b){return a.slots.some(function(x){return b.slots.some(function(y){return x[0]===y[0]&&x[1]<y[2]&&y[1]<x[2]})})}
 function others(cid){var r=[];COURSES.forEach(function(c){if(c.id!==cid&&sel[c.id]!=null&&c.opts[sel[c.id]])r.push({c:c,o:c.opts[sel[c.id]]})});return r}
@@ -120,7 +126,7 @@ function render(){
  if(!shown.length){var em=document.createElement("p");em.className="empty";em.textContent="Elige tu carrera arriba para ver los cursos que puedes llevar.";L.appendChild(em)}
  shown.forEach(function(c){
   var d=document.createElement("div");d.className="course";d.style.setProperty("--cc","var("+c.color+")");
-  d.innerHTML='<h2><span class="dot" style="background:var('+c.color+')"></span>'+c.name+'</h2>';
+  d.innerHTML='<h2><span class="dot" style="background:var('+c.color+')"></span>'+c.name+' <small class="cr">'+crTxt(c)+'</small></h2>';
   if(!c.opts.length){var pn=document.createElement("div");pn.className="pend";pn.textContent="Horarios por confirmar";d.appendChild(pn);L.appendChild(d);return}
   var cur0=c.opts[sel[c.id]];
   var dd=document.createElement("div");dd.className="dd"+(openId===c.id?" open":"");
@@ -177,8 +183,8 @@ function render(){
  var S=document.getElementById("sum"),rows=[],hrs=0;
  COURSES.forEach(function(c){var o=c.opts[sel[c.id]];if(!o)return;
   o.slots.forEach(function(x){hrs+=x[2]-x[1]});
-  rows.push("<li><b>"+c.name+"</b> con "+o.prof+"<br><span class='empty'>"+slotText(o)+"</span></li>")});
- S.innerHTML=rows.length?"<ul>"+rows.join("")+"</ul><p class='empty'>"+hrs+" horas de clase por semana.</p>":"<p class='empty'>Aún no elegiste ningún curso. Marca un profesor en la lista.</p>";
+  rows.push("<li><b>"+c.name+"</b> ("+crTxt(c)+") con "+o.prof+"<br><span class='empty'>"+slotText(o)+"</span></li>")});
+ S.innerHTML=rows.length?"<ul>"+rows.join("")+"</ul><p class='empty'>"+hrs+" horas de clase por semana.</p><p class='tot'>"+totTxt()+"</p>":"<p class='empty'>Aún no elegiste ningún curso. Marca un profesor en la lista.</p>";
 }
 function save(){try{localStorage.setItem("verano-sel3",JSON.stringify(sel))}catch(e){}render()}
 document.getElementById("clear").onclick=function(){sel={};openId=null;warn("");save()};
@@ -191,7 +197,11 @@ document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(
 var DL=null;
 try{if(window.claude&&claude.use)claude.use("downloads").then(function(d){DL=d;updateDl()}).catch(function(){})}catch(e){}
 function updateDl(){var e=document.getElementById("dl");e.hidden=!Object.keys(sel).length}
-var _r=render;render=function(){_r();updateDl();setCareerUI()};
+var _r=render;function applyCareer(){COURSES.forEach(function(c){if(!c.base)c.base=c.name;var i=c.info&&c.info[career];c.name=i?i.n:c.base;c.cr=i?i.cr:0})}
+function totalCred(){var t=0;COURSES.forEach(function(c){if(c.opts[sel[c.id]])t+=c.cr||0});return t}
+function crTxt(c){return c.cr==null?"créditos por confirmar":c.cr+" créditos"}
+function totTxt(){var p=chosen().some(function(x){return x.c.cr==null});return "Total: "+totalCred()+" créditos"+(p?" (sin contar los pendientes)":"")}
+render=function(){applyCareer();_r();updateDl();setCareerUI()};
 function msg(t){document.getElementById("dlmsg").textContent=t}
 function chosen(){var r=[];COURSES.forEach(function(c){var o=c.opts[sel[c.id]];if(o)r.push({c:c,o:o})});return r}
 function stdSave(name,data){
@@ -205,12 +215,12 @@ function dlsave(name,data){
  DL.save({filename:name,data:data}).then(function(){msg("Descarga lista.")}).catch(function(e){msg(e&&e.code==="declined"?"Descarga cancelada.":"No se pudo descargar aqu\u00ed. Abre la p\u00e1gina en un navegador.")})}
 document.getElementById("dltxt").onclick=function(){
  var t="MI HORARIO DE VERANO\n\n",h=0;
- chosen().forEach(function(p){p.o.slots.forEach(function(x){h+=x[2]-x[1]});t+=p.c.name+" con "+p.o.prof+"\n  "+slotText(p.o)+(p.o.note?"\n  "+p.o.note:"")+"\n\n"});
- t+=h+" horas de clase por semana.\n";
+ chosen().forEach(function(p){p.o.slots.forEach(function(x){h+=x[2]-x[1]});t+=p.c.name+" ("+crTxt(p.c)+") con "+p.o.prof+"\n  "+slotText(p.o)+(p.o.note?"\n  "+p.o.note:"")+"\n\n"});
+ t+=h+" horas de clase por semana.\n";t+=totTxt()+".\n";
  dlsave("mi-horario-verano.txt",t)};
 document.getElementById("dlpng").onclick=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(drawPng)};
 function drawPng(){
- var W=1000,RH=34,top=96,left=64,cw=(W-left-16)/6,Ht=top+(END-START)*RH+16;
+ var W=1000,RH=34,top=96,left=64,cw=(W-left-16)/6,Ht=top+(END-START)*RH+56;
  var cv=document.createElement("canvas");cv.width=W*2;cv.height=Ht*2;
  var x=cv.getContext("2d");x.scale(2,2);
  var F="'Bricolage Grotesque',system-ui,sans-serif";
@@ -222,7 +232,7 @@ function drawPng(){
  for(var t=START;t<=END;t++){var y=top+(t-START)*RH;x.beginPath();x.moveTo(left,y);x.lineTo(W-16,y);x.stroke();
   if(t<END){x.textAlign="right";x.fillText(fmt(t),left-8,y+4)}}
  for(var v=0;v<=6;v++){var xx=left+v*cw;x.beginPath();x.moveTo(xx,top);x.lineTo(xx,top+(END-START)*RH);x.stroke()}
- var HEX={"--c1":"#3b73d6","--c2":"#1f9a7a","--c3":"#8f5bd0","--c4":"#c9456f","--c5":"#b8841f"};
+ var HEX={"--c1":"#3b73d6","--c2":"#1f9a7a","--c3":"#8f5bd0","--c4":"#c9456f","--c5":"#b8841f","--c6":"#d0642a","--c7":"#2a93b4"};
  chosen().forEach(function(p){p.o.slots.forEach(function(sl){
   var bx=left+(sl[0]-1)*cw+3,by=top+(sl[1]-START)*RH+1,bw=cw-6,bh=(sl[2]-sl[1])*RH-2;
   x.fillStyle=HEX[p.c.color];x.fillRect(bx,by,bw,bh);
@@ -234,6 +244,7 @@ function drawPng(){
   lines.forEach(function(l){x.fillText(l,bx+6,ly);ly+=15});
   x.font="12px "+F;x.fillText(p.o.prof,bx+6,ly+1,bw-12);
   x.fillText(fmt(sl[1])+" \u2013 "+fmt(sl[2]),bx+6,ly+17,bw-12)})});
+ x.fillStyle="#e7edf3";x.textAlign="center";x.font="700 17px "+F;x.fillText(totTxt(),W/2,top+(END-START)*RH+38);
  cv.toBlob(function(b){if(b)dlsave("mi-horario-verano.png",b)},"image/png")}
 render();
 </script>
